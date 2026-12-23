@@ -1,0 +1,16 @@
+{
+ "classes": [
+  "glioma",
+  "meningioma",
+  "notumor",
+  "pituitary"
+ ],
+ "n_galeri": 5600,
+ "thumb": 112,
+ "model_names": [
+  "ResNet50",
+  "MobileNetV2",
+  "VGG16"
+ ],
+ "img_size": 224
+}
