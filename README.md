@@ -9,7 +9,7 @@ Isi folder: `app.py`, `requirements.txt`, `index/` (fitur galeri, label, thumbna
 Jalankan lokal: `pip install -r requirements.txt && streamlit run app.py`
 Deploy: Streamlit Community Cloud, berkas utama `app.py`.
 
-## Skenario 2 dan 3 pada pencarian (opsional)
+## Skenario 2 dan 3 
 Pencarian interaktif Skenario 2 (augmentasi galeri) dan Skenario 3 (CLAHE + augmentasi galeri) memakai fitur salinan teraugmentasi galeri,
 yang dibuat sekali dengan skrip `buat_fitur_augmentasi.py` (atau notebook Colab `Fitur_Augmentasi_Demo_Streamlit.ipynb`).
 
