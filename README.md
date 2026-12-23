@@ -1,4 +1,4 @@
-# Demo CBIR MRI Tumor Otak (Streamlit)
+# CBIR MRI Tumor Otak (Streamlit)
 
 Aplikasi demo temu kembali citra MRI tumor otak: ResNet50 / MobileNetV2 / VGG16 pralatih ImageNet (beku) + Cosine Similarity.
 Galeri = 5.600 citra Training dataset Brain Tumor MRI (Nickparvar). Hasil adalah citra yang paling mirip secara visual,
