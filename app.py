@@ -522,12 +522,15 @@ def halaman_tentang():
 
 # ---------- navigasi (halaman sungguhan dengan URL sendiri) ----------
 PAGE = {
-    "beranda": st.Page(halaman_beranda, title="Beranda", url_path="beranda", default=True),
+    "beranda": st.Page(halaman_beranda, title="Beranda", url_path="beranda"),
     "cari": st.Page(halaman_cari, title="Cari Citra", url_path="cari"),
     "hasil": st.Page(halaman_hasil, title="Hasil Penelitian", url_path="hasil"),
     "tentang": st.Page(halaman_tentang, title="Tentang", url_path="tentang"),
 }
-nav = st.navigation(list(PAGE.values()), position="hidden")
+ROOT = st.Page(lambda: None, title="Mulai", default=True)   # alamat "/" -> dialihkan ke /beranda
+nav = st.navigation([ROOT] + list(PAGE.values()), position="hidden")
+if nav.title == ROOT.title:
+    st.switch_page(PAGE["beranda"])
 
 with st.container(key="nav"):
     cols = st.columns([5.5, 1, 1.05, 1.6, 1], vertical_alignment="center")
