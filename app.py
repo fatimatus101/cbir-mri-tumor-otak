@@ -30,13 +30,13 @@ header[data-testid="stHeader"] {background: transparent;}
 .st-key-nav {background: transparent; border: none; border-bottom: 1px solid #DCE3EE; border-radius: 0;
              padding: .2rem 0 .8rem 0; margin-bottom: 1.4rem;}
 .st-key-nav [data-testid="stHorizontalBlock"] {align-items: center;}
-.st-key-nav button {border-radius: 999px; font-weight: 600; min-height: 2.4rem; padding: 0 1rem; border: none;}
-.st-key-nav button[kind="secondary"], .st-key-nav button[data-testid="stBaseButton-secondary"] {
-    background: transparent; color: #475569;}
-.st-key-nav button[kind="secondary"]:hover, .st-key-nav button[data-testid="stBaseButton-secondary"]:hover {
-    background: #EFF6FF; color: #1E40AF;}
-.st-key-nav button[kind="primary"], .st-key-nav button[data-testid="stBaseButton-primary"] {
-    background: #E4ECFA; color: #1E40AF; font-weight: 700;}
+.st-key-nav a[data-testid="stPageLink-NavLink"] {justify-content: center; border-radius: 999px; padding: .5rem 1rem;
+    text-decoration: none; background: transparent;}
+.st-key-nav a[data-testid="stPageLink-NavLink"] p {color: #475569 !important; font-weight: 600 !important; margin: 0;}
+.st-key-nav a[data-testid="stPageLink-NavLink"]:hover {background: #EFF6FF;}
+.st-key-nav a[data-testid="stPageLink-NavLink"]:hover p {color: #1E40AF !important;}
+.st-key-nav [class*="st-key-navon_"] a[data-testid="stPageLink-NavLink"] {background: #E4ECFA;}
+.st-key-nav [class*="st-key-navon_"] a[data-testid="stPageLink-NavLink"] p {color: #1E40AF !important; font-weight: 700 !important;}
 .brand {display: flex; align-items: center; gap: .6rem;}
 .brand-mark {width: 38px; height: 38px; border-radius: 12px; background: #EFF6FF; border: 1px solid #DBEAFE;
              display: flex; align-items: center; justify-content: center;}
@@ -208,35 +208,6 @@ def pill(cls):
     return f'<span class="pill" style="background:{CLS_COLOR.get(cls, "#555")}">{cls}</span>'
 
 
-# ---------- navigasi ----------
-if "page" not in st.session_state:
-    st.session_state["page"] = "beranda"
-
-
-def go(p):
-    st.session_state["page"] = p
-
-
-with st.container(key="nav"):
-    cols = st.columns([5.5, 1, 1.05, 1.6, 1], vertical_alignment="center")
-    cols[0].markdown(
-        '<div class="brand"><div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><div><div class="brand-name">CBIR MRI</div>'
-        '<div class="brand-sub">Temu Kembali Citra MRI Tumor Otak</div></div></div>',
-        unsafe_allow_html=True)
-    for c, (key, label) in zip(cols[1:5], PAGES):
-        c.button(label, key=f"nav_{key}", width="stretch",
-                 type="primary" if st.session_state["page"] == key else "secondary",
-                 on_click=go, args=(key,))
-
-if not os.path.exists(os.path.join(INDEX, "meta.json")):
-    st.error("Folder `index/` belum ada. Jalankan capsule (`bash run`), lalu salin isi `results/app_index/` "
-             "ke `index/` sebelum deploy.")
-    st.stop()
-
-meta, labels, blob, offs = get_gallery()
-classes = meta["classes"]
-
-
 # =====================================================================
 # BERANDA
 # =====================================================================
@@ -251,8 +222,10 @@ def halaman_beranda():
                 'memakai fitur ResNet50, MobileNetV2, atau VGG16 dan Cosine Similarity.</div>',
                 unsafe_allow_html=True)
             b1, b2, _ = st.columns([1, 1.15, 1.2])
-            b1.button("Mulai mencari", key="hero_cari", type="primary", width="stretch", on_click=go, args=("cari",))
-            b2.button("Lihat hasil penelitian", key="hero_hasil", width="stretch", on_click=go, args=("hasil",))
+            if b1.button("Mulai mencari", key="hero_cari", type="primary", width="stretch"):
+                st.switch_page(PAGE["cari"])
+            if b2.button("Lihat hasil penelitian", key="hero_hasil", width="stretch"):
+                st.switch_page(PAGE["hasil"])
         with right:
             tiles = []
             for c_idx, cname in enumerate(classes):
@@ -547,9 +520,34 @@ def halaman_tentang():
         unsafe_allow_html=True)
 
 
-# ---------- router ----------
-{"beranda": halaman_beranda, "cari": halaman_cari, "hasil": halaman_hasil,
- "tentang": halaman_tentang}[st.session_state["page"]]()
+# ---------- navigasi (halaman sungguhan dengan URL sendiri) ----------
+PAGE = {
+    "beranda": st.Page(halaman_beranda, title="Beranda", url_path="beranda", default=True),
+    "cari": st.Page(halaman_cari, title="Cari Citra", url_path="cari"),
+    "hasil": st.Page(halaman_hasil, title="Hasil Penelitian", url_path="hasil"),
+    "tentang": st.Page(halaman_tentang, title="Tentang", url_path="tentang"),
+}
+nav = st.navigation(list(PAGE.values()), position="hidden")
+
+with st.container(key="nav"):
+    cols = st.columns([5.5, 1, 1.05, 1.6, 1], vertical_alignment="center")
+    cols[0].markdown(
+        '<div class="brand"><div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><div><div class="brand-name">CBIR MRI</div>'
+        '<div class="brand-sub">Temu Kembali Citra MRI Tumor Otak</div></div></div>',
+        unsafe_allow_html=True)
+    for c, (key, label) in zip(cols[1:5], PAGES):
+        with c.container(key=("navon_" if nav.title == PAGE[key].title else "navoff_") + key):
+            st.page_link(PAGE[key], label=label, width="stretch")
+
+if not os.path.exists(os.path.join(INDEX, "meta.json")):
+    st.error("Folder `index/` belum ada. Jalankan capsule (`bash run`), lalu salin isi `results/app_index/` "
+             "ke `index/` sebelum deploy.")
+    st.stop()
+
+meta, labels, blob, offs = get_gallery()
+classes = meta["classes"]
+
+nav.run()
 
 st.markdown(
     f"""<div class="foot">Fatimatus Zahroh · Intan Dwi Safrida · Agus Eko Minarno — Universitas Muhammadiyah Malang ·
