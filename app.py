@@ -448,7 +448,7 @@ def halaman_hasil():
     if os.path.exists(gp):
         st.image(gp, caption="mAP dan waktu ekstraksi per skenario", width="stretch")
 
-    st.markdown('<div class="sec">Contoh temu kembali per skenario</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sec">Contoh retrieval per skenario</div>', unsafe_allow_html=True)
     st.caption("Satu kueri acak per kelas (sama untuk semua model dan skenario). Judul hijau = kelas sama dengan kueri, "
                "merah = berbeda, (aug) = salinan teraugmentasi.")
     a, b = st.columns(2)
